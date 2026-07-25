@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+    }
+
+    #content {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 30px;
+        padding: 36px;
+    }
+
+    .button-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .episode-details-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    #result-container {
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    img {
+        height: 200px;
+        width: 200px;
+    }
+
+    .disclaimer {
+        text-align: center;
+        margin: 32px;
+    }
+</style>
+
+<body>
+    <div id="content">
+        <h1>??? Shuffler</h1>
+        <div id="result-container"></div>
+        <div class="button-container">
+            <button onclick="shuffle(allEpisodes)">Shuffle all</button>
+            <button onclick="shuffle(favorites)">Shuffle favorites</button>
+        </div>
+
+
+
+        <div class="disclaimer">
+            Diese Seite wird nicht von Europa, Kosmos oder anderen Unternehmen/Personen, die in die Produktion der Serie
+            Die
+            drei ??? eingebunden sind, betrieben. <br> Datensatz basierend auf <a
+                href="https://www.dreimetadaten.de">dreimetadaten.de</a>. Alle geschützten Marken, Bilder und
+            Texte gehören ihren jeweiligen Besitzern.
+        </div>
+
+    </div>
+</body>
+<script>
+
+    // Array.from() erstellt ein neues Array.
+    // Es werden 240 Elemente erzeugt.
+    // Für jedes Element wird der Index (i) als Wert verwendet.
+    // Dadurch entsteht ein Array mit den Zahlen 0 bis 239.
+    var allEpisodes = Array.from({ length: 240 }, (_, i) => i);
+
+    var favorites = [47, 60, 77, 97, 159, 182, 197, 205]
+    console.log(allEpisodes)
+
+    var serieData = null; // hier landet später die geladene JSON-Datei
+
+    loadSerieData();
+
+    async function loadSerieData() {
+        const response = await fetch("Serie.json"); // Pfad ggf. anpassen
+        serieData = await response.json();
+        console.log(serieData.serie)
+        shuffle(allEpisodes)
+    }
+    //---------------------------------------------------------------------------
+    //TODO Loadingspinner während laodserie nch nicht fertig ist bzw buttons ausgrauen
+    //---------------------------------------------------------------------------
+
+
+
+    function shuffle(array) {
+        var item = array[Math.floor(Math.random() * array.length)];
+        console.log(item);
+        render(item);
+    }
+
+    function render(episodeIndex) {
+        // In allEpisodes ist der Wert der Index (0-239), im JSON ist "nummer" aber 1-basiert
+        var nummerImJson = episodeIndex + 1;
+
+        // Passendes Objekt im JSON-Array suchen
+        var episodeObjekt = serieData.serie.find(e => e.nummer === nummerImJson);
+        console.log("Episodenobjekt", episodeObjekt)
+
+        if (!episodeObjekt) {
+            document.getElementById("result-container").innerHTML = "Episode nicht gefunden";
+            return;
+        }
+
+        var titel = episodeObjekt.titel;
+        var spotifyLink = episodeObjekt.links?.spotify;
+
+        document.getElementById("result-container").innerHTML = `
+        
+        <img src="${episodeObjekt.links.cover_dreifragezeichen}" alt="">
+        <div class="episode-details-container">
+            <span>
+                <span>${episodeObjekt.nummer}:</span>
+                <span>${titel}</span>
+            </span>
+              ${spotifyLink ? `<a href="${spotifyLink}" target="_blank">Spotify öffnen</a>` : ""}
+        </div>
+       
+    `;
+    }
+
+    async function fillEpisodeArray() {
+        var allEpisodes = [];
+        for (var i = 0; i < 240; i++) {
+            allEpisodes.push(i);
+        }
+    }
+
+
+</script>
+
+</html>
