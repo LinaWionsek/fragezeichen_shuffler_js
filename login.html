@@ -78,11 +78,11 @@
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impnb3p6ZGNjbWh6ZHN3aGZhY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMDA2OTUsImV4cCI6MjEwMTg3NjY5NX0.vUh_OM3ynCp-0-EeaCcK2HIGOT03gUrcaVCcjUbRiak";
         // -------------------------------------
 
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // Falls schon eingeloggt, direkt weiterleiten
         async function checkExistingSession() {
-            const { data: { session } } = await supabase.auth.getSession();
+            const { data: { session } } = await supabaseClient.auth.getSession();
             if (session) {
                 window.location.href = "index.html";
             }
@@ -105,7 +105,7 @@
             btn.disabled = true;
             btn.innerText = "Lädt...";
 
-            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
             btn.disabled = false;
             btn.innerText = "Einloggen";
@@ -122,6 +122,7 @@
         document.getElementById("password").addEventListener("keydown", function (e) {
             if (e.key === "Enter") login();
         });
+      
     </script>
 </body>
 
