@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: system-ui, sans-serif;
+            background-color: #f4f4f4;
+        }
+
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 280px;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: #333;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #error {
+            color: #c0392b;
+            font-size: 14px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <h2 style="margin: 0;">Login</h2>
+        <input type="email" id="email" placeholder="E-Mail" autocomplete="email">
+        <input type="password" id="password" placeholder="Passwort" autocomplete="current-password">
+        <button id="login-btn" onclick="login()">Einloggen</button>
+        <div id="error"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+        // ---- HIER DEINE WERTE EINTRAGEN ----
+        const SUPABASE_URL = "https://jgozzdccmhzdswhfacwl.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impnb3p6ZGNjbWh6ZHN3aGZhY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMDA2OTUsImV4cCI6MjEwMTg3NjY5NX0.vUh_OM3ynCp-0-EeaCcK2HIGOT03gUrcaVCcjUbRiak";
+        // -------------------------------------
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Falls schon eingeloggt, direkt weiterleiten
+        async function checkExistingSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                window.location.href = "index.html";
+            }
+        }
+        checkExistingSession();
+
+        async function login() {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const errorEl = document.getElementById("error");
+            const btn = document.getElementById("login-btn");
+
+            errorEl.innerText = "";
+
+            if (!email || !password) {
+                errorEl.innerText = "Bitte E-Mail und Passwort eingeben.";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Lädt...";
+
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+            btn.disabled = false;
+            btn.innerText = "Einloggen";
+
+            if (error) {
+                errorEl.innerText = "Login fehlgeschlagen: falsche Daten.";
+                return;
+            }
+
+            window.location.href = "index.html";
+        }
+
+        // Enter-Taste im Passwortfeld soll auch einloggen
+        document.getElementById("password").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") login();
+        });
+    </script>
+</body>
+
+</html>
