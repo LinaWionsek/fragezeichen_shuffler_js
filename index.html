@@ -1,152 +1,221 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>Document</title>
-</head>
-<style>
+  </head>
+  <style>
     * {
-        box-sizing: border-box;
+      box-sizing: border-box;
     }
 
     body {
-        margin: 0;
-        height: 100vh;
+      margin: 0;
+      min-height: 100vh;
     }
 
     #content {
-        height: 100%;
-        display: flex;
-        align-items: center;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 30px;
-        padding: 36px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 36px;
     }
 
     .button-container {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .episode-details-container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     #result-container {
-        min-height: 250px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .shuffler-container {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    #episode-search-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #episode-search-input {
+      min-width: 240px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    #search-results-container {
+      width: 100%;
+      max-width: 360px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    #search-results {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #search-results li + li {
+      margin-top: 4px;
+    }
+
+    #search-results button {
+      width: 100%;
+      text-align: left;
+    }
+
+    #episode-description {
+      max-width: 600px;
+      white-space: pre-line;
     }
 
     img {
-        height: 200px;
-        width: 200px;
+      height: 200px;
+      width: 200px;
     }
 
     .disclaimer {
-        text-align: center;
-        margin: 32px;
+      text-align: center;
+      margin: 32px;
     }
 
     .disclaimer-impressum-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-
     button {
-        padding: 10px;
-        font-size: 16px;
-        border: none;
-        border-radius: 4px;
-        background-color: #333;
-        color: white;
-        cursor: pointer;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 4px;
+      background-color: #333;
+      color: white;
+      cursor: pointer;
     }
 
     #logout-btn {
-        background: none;
-        border: none;
-        color: #666;
-        text-decoration: underline;
-        cursor: pointer;
-        font-size: 14px;
-        padding: 0;
+      background: none;
+      border: none;
+      color: #666;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0;
     }
-</style>
+  </style>
 
-<body>
+  <body>
     <div id="content">
-        <div class="shuffler-container">
-            <h1>??? Shuffler</h1>
-            <div id="result-container"></div>
-            <div class="button-container">
-                <button onclick="shuffle(allEpisodes)" >Shuffle all</button>
-                <button onclick="shuffle(favorites)" >Shuffle favorites</button>
-            </div>
+      <div class="shuffler-container">
+        <h1>??? Shuffler</h1>
+        <form id="episode-search-form">
+          <label for="episode-search-input" class="visually-hidden"
+            >Folge nach Nummer oder Titel suchen</label
+          >
+          <input
+            id="episode-search-input"
+            type="search"
+            placeholder="Nummer oder Titel"
+            aria-controls="search-results-container"
+            aria-expanded="false"
+            disabled
+          />
+        </form>
+        <div id="search-results-container" aria-live="polite" hidden></div>
+        <div id="result-container"></div>
+        <div class="button-container">
+          <button onclick="shuffle(allEpisodes)">Shuffle all</button>
+          <button onclick="shuffle(favorites)">Shuffle favorites</button>
         </div>
+      </div>
 
-        <div>
-            <div class="disclaimer">
-                Diese Seite wird nicht von Europa, Kosmos oder anderen Unternehmen/Personen, die in die Produktion der
-                Serie
-                Die
-                drei ??? eingebunden sind, betrieben. <br> Datensatz basierend auf <a
-                    href="https://www.dreimetadaten.de">dreimetadaten.de</a>. Alle geschützten Marken, Bilder und
-                Texte gehören ihren jeweiligen Besitzern.
-            </div>
-            <div class="disclaimer-impressum-container">
-                <a href="./impressum.html">Impressum</a>
-                <button id="logout-btn" onclick="logout()">Logout</button>
-            </div>
+      <div>
+        <div class="disclaimer">
+          Diese Seite wird nicht von Europa, Kosmos oder anderen
+          Unternehmen/Personen, die in die Produktion der Serie Die drei ???
+          eingebunden sind, betrieben. <br />
+          Datensatz basierend auf
+          <a href="https://www.dreimetadaten.de">dreimetadaten.de</a>. Alle
+          geschützten Marken, Bilder und Texte gehören ihren jeweiligen
+          Besitzern.
         </div>
+        <div class="disclaimer-impressum-container">
+          <a href="./impressum.html">Impressum</a>
+          <button id="logout-btn" onclick="logout()">Logout</button>
+        </div>
+      </div>
     </div>
-</body>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script>
+  </body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
     // ---- HIER DEINE WERTE EINTRAGEN (gleiche wie in login.html) ----
     const SUPABASE_URL = "https://jgozzdccmhzdswhfacwl.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impnb3p6ZGNjbWh6ZHN3aGZhY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMDA2OTUsImV4cCI6MjEwMTg3NjY5NX0.vUh_OM3ynCp-0-EeaCcK2HIGOT03gUrcaVCcjUbRiak";
+    const SUPABASE_ANON_KEY =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impnb3p6ZGNjbWh6ZHN3aGZhY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMDA2OTUsImV4cCI6MjEwMTg3NjY5NX0.vUh_OM3ynCp-0-EeaCcK2HIGOT03gUrcaVCcjUbRiak";
     // -------------------------------------------------------------
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+    );
 
     async function logout() {
-        await supabaseClient.auth.signOut();
-        window.location.href = "login.html";
+      await supabaseClient.auth.signOut();
+      window.location.href = "login.html";
     }
 
     // Prüft, ob eine gültige Session existiert. Falls nicht: Redirect zum Login.
     // Erst NACH erfolgreicher Prüfung wird der restliche Seiteninhalt initialisiert.
     async function checkAuthAndInit() {
-        const { data: { session } } = await supabaseClient.auth.getSession();
+      const {
+        data: { session },
+      } = await supabaseClient.auth.getSession();
 
-        if (!session) {
-            window.location.href = "login.html";
-            return;
-        }
+      if (!session) {
+        window.location.href = "login.html";
+        return;
+      }
 
-        // Session vorhanden -> Rest der Seite laden
-        loadSerieData();
+      // Session vorhanden -> Rest der Seite laden
+      loadSerieData();
     }
-
 
     //___________________________________________________________________________________________
 
@@ -156,12 +225,33 @@
     // Dadurch entsteht ein Array mit den Zahlen 0 bis 239.
     var allEpisodes = Array.from({ length: 240 }, (_, i) => i + 1);
 
-    var favorites = [1, 4, 5, 6, 10, 11, 13, 15, 28, 46, 47, 48, 54, 56, 60, 62, 63, 64, 69, 76, 77, 78, 79, 81, 84, 87, 89, 91, 96, 97, 99,
-        100, 102, 103, 104, 106, 107, 108, 109, 111, 114, 116, 119, 125, 131, 145, 149, 155, 156, 157, 159, 169, 175, 182, 188, 197,
-        205, 224, 226, 240];
-
+    var favorites = [
+      1, 4, 5, 6, 10, 11, 13, 15, 28, 46, 47, 48, 54, 56, 60, 62, 63, 64, 69,
+      76, 77, 78, 79, 81, 84, 87, 89, 91, 96, 97, 99, 100, 102, 103, 104, 106,
+      107, 108, 109, 111, 114, 116, 119, 125, 131, 145, 149, 155, 156, 157, 159,
+      169, 175, 182, 188, 197, 205, 224, 226, 240,
+    ];
 
     var serieData = null; // hier landet später die geladene JSON-Datei
+    var searchInput = document.getElementById("episode-search-input");
+    var searchForm = document.getElementById("episode-search-form");
+    var searchResultsContainer = document.getElementById(
+      "search-results-container",
+    );
+
+    searchForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+    searchInput.addEventListener("input", searchEpisodes);
+    document.addEventListener("click", function (event) {
+      if (!searchResultsContainer.contains(event.target)) {
+        if (searchResultsContainer.querySelector("#search-results")) {
+          dismissSearchResults();
+        } else {
+          closeSearchResults();
+        }
+      }
+    });
 
     // loadSerieData();
 
@@ -169,48 +259,145 @@
     checkAuthAndInit();
 
     async function loadSerieData() {
-        const response = await fetch("Serie.json"); // Pfad ggf. anpassen
-        serieData = await response.json();
-        shuffle(allEpisodes)
+      const response = await fetch("Serie.json"); // Pfad ggf. anpassen
+      serieData = await response.json();
+      searchInput.disabled = false;
+      shuffle(allEpisodes);
     }
     //---------------------------------------------------------------------------
     //TODO Loadingspinner während laodserie nch nicht fertig ist bzw buttons ausgrauen
     //---------------------------------------------------------------------------
 
-
-
     function shuffle(array) {
-        var item = array[Math.floor(Math.random() * array.length)];
-        render(item);
+      var item = array[Math.floor(Math.random() * array.length)];
+      render(item);
+    }
+
+    function searchEpisodes() {
+      var query = searchInput.value.trim();
+
+      if (!query || !serieData) {
+        return;
+      }
+
+      var isNumericQuery = /^\d+$/.test(query);
+      var minimumLength = isNumericQuery ? 1 : 2;
+      if (query.length < minimumLength) {
+        return;
+      }
+
+      var matches;
+      if (isNumericQuery) {
+        var episodeNumber = Number(query);
+        matches = serieData.serie.filter(
+          (episode) => episode.nummer === episodeNumber,
+        );
+      } else {
+        var normalizedQuery = query.toLowerCase();
+        matches = serieData.serie.filter((episode) =>
+          episode.titel.toLowerCase().includes(normalizedQuery),
+        );
+      }
+
+      if (matches.length === 0) {
+        searchResultsContainer.textContent = "Keine Folge gefunden.";
+        searchResultsContainer.hidden = false;
+        searchInput.setAttribute("aria-expanded", "false");
+      } else if (matches.length === 1) {
+        closeSearchResults();
+        renderEpisode(matches[0]);
+      } else {
+        renderSearchResults(matches);
+      }
+    }
+
+    function renderSearchResults(episodes) {
+      var resultList = document.createElement("ul");
+      resultList.id = "search-results";
+
+      episodes.forEach(function (episode) {
+        var listItem = document.createElement("li");
+        var resultButton = document.createElement("button");
+        resultButton.type = "button";
+        resultButton.textContent = episode.nummer + ": " + episode.titel;
+        resultButton.addEventListener("click", function () {
+          dismissSearchResults();
+          renderEpisode(episode);
+        });
+        listItem.appendChild(resultButton);
+        resultList.appendChild(listItem);
+      });
+
+      searchResultsContainer.replaceChildren(resultList);
+      searchResultsContainer.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSearchResults() {
+      searchResultsContainer.hidden = true;
+      searchResultsContainer.replaceChildren();
+      searchInput.setAttribute("aria-expanded", "false");
+    }
+
+    function dismissSearchResults() {
+      closeSearchResults();
+      searchInput.value = "";
     }
 
     function render(episodeNummer) {
+      // Passendes Objekt im JSON-Array suchen
+      var episodeObjekt = serieData.serie.find(
+        (e) => e.nummer === episodeNummer,
+      );
 
-        // Passendes Objekt im JSON-Array suchen
-        var episodeObjekt = serieData.serie.find(e => e.nummer === episodeNummer);
+      if (!episodeObjekt) {
+        document.getElementById("result-container").textContent =
+          "Episode nicht gefunden";
+        return;
+      }
 
-        if (!episodeObjekt) {
-            document.getElementById("result-container").innerHTML = "Episode nicht gefunden";
-            return;
-        }
-
-        var titel = episodeObjekt.titel;
-        var spotifyLink = episodeObjekt.links?.spotify;
-
-        document.getElementById("result-container").innerHTML = `
-        
-        <img src="${episodeObjekt.links.cover_dreifragezeichen}" alt="">
-        <div class="episode-details-container">
-            <span>
-                <span>${episodeObjekt.nummer}:</span>
-                <span>${titel}</span>
-            </span>
-              ${spotifyLink ? `<a href="${spotifyLink}" target="_blank">Spotify öffnen</a>` : ""}
-        </div>
-       
-    `;
+      renderEpisode(episodeObjekt);
     }
 
-</script>
+    function renderEpisode(episodeObjekt) {
+      var resultContainer = document.getElementById("result-container");
+      var cover = episodeObjekt.links?.cover;
+      var spotifyLink = episodeObjekt.links?.spotify;
+      var result = document.createDocumentFragment();
 
+      if (cover) {
+        var coverImage = document.createElement("img");
+        coverImage.src = cover;
+        coverImage.alt = "Cover für Folge " + episodeObjekt.nummer;
+        result.appendChild(coverImage);
+      }
+
+      var details = document.createElement("div");
+      details.className = "episode-details-container";
+
+      var title = document.createElement("span");
+      title.textContent =
+        episodeObjekt.nummer + ": " + (episodeObjekt.titel || "");
+      details.appendChild(title);
+
+      if (episodeObjekt.beschreibung) {
+        var description = document.createElement("p");
+        description.id = "episode-description";
+        description.textContent = episodeObjekt.beschreibung;
+        details.appendChild(description);
+      }
+
+      if (spotifyLink) {
+        var spotifyAnchor = document.createElement("a");
+        spotifyAnchor.href = spotifyLink;
+        spotifyAnchor.target = "_blank";
+        spotifyAnchor.rel = "noopener noreferrer";
+        spotifyAnchor.textContent = "Spotify öffnen";
+        details.appendChild(spotifyAnchor);
+      }
+
+      result.appendChild(details);
+      resultContainer.replaceChildren(result);
+    }
+  </script>
 </html>
